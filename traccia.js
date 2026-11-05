@@ -6,6 +6,7 @@
      data-risorsa="cervello"  nome che finisce negli eventi (di base: il sottodominio)
      data-lead="no"           niente Lead automatico all'invio dei moduli (es. aree clienti)
      data-pixel / data-clarity / data-ga   per usare altri ID (es. Stratego), vuoto = spento
+     data-spa="si"            app che cambiano pagina senza ricaricare (es. Circle): PageView a ogni cambio
    Niente parte prima di «Accetta». La scelta vale per tutti i sottodomini (cookie ul_cookie)
    Le pagine che hanno già il loro banner (#ckb: entra, capcut, mentoring, home WordPress) tengono
    il loro pixel e i loro eventi: lo script aggiunge solo Clarity e Analytics e allinea la scelta
@@ -25,6 +26,7 @@
   var GA = opt('ga', 'G-M2YLEE2P08');
   var RISORSA = opt('risorsa', host.split('.')[0]);
   var LEAD_AUTO = opt('lead', 'si') !== 'no';
+  var SPA = opt('spa', 'no') === 'si';
   var POLICY = 'https://www.iubenda.com/privacy-policy/15204920/cookie-policy';
   var PROVA = /^(localhost|127\.0\.0\.1)$/.test(host) || location.protocol === 'file:' || /[?&]traccia=prova\b/.test(location.search);
   var NOBANNER = /[?&]og\b/.test(location.search);
@@ -105,6 +107,21 @@
     if (conPixel) caricaPixel();
     caricaClarity();
     caricaGA();
+    if (SPA) seguiPagine();
+  }
+
+  /* app a pagina singola: PageView a ogni cambio di indirizzo (Analytics lo fa da solo) */
+  function seguiPagine() {
+    var ultimo = location.pathname + location.search;
+    function cambio() {
+      var ora = location.pathname + location.search;
+      if (ora === ultimo) return;
+      ultimo = ora;
+      try { if (window.fbq) fbq('track', 'PageView'); } catch (e) {}
+    }
+    var push = history.pushState;
+    history.pushState = function () { var r = push.apply(this, arguments); setTimeout(cambio, 0); return r; };
+    window.addEventListener('popstate', cambio);
   }
 
   /* eventi: stesso nome su Meta, Clarity e Analytics */
@@ -175,7 +192,9 @@
     d.id = 'ul-ck';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Preferenze cookie');
-    d.innerHTML = '<p>Usiamo i cookie di Meta, Microsoft Clarity e Google Analytics per capire da dove arrivi e come migliorare queste pagine. Li attiviamo solo se accetti · <a href="' + POLICY + '" target="_blank" rel="noopener">Cookie policy</a></p>' +
+    var nomi = [PIXEL && 'Meta', CLARITY && 'Microsoft Clarity', GA && 'Google Analytics'].filter(Boolean);
+    var elenco = nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] : nomi[0] || 'terze parti';
+    d.innerHTML = '<p>Usiamo i cookie di ' + elenco + ' per capire da dove arrivi e come migliorare queste pagine. Li attiviamo solo se accetti · <a href="' + POLICY + '" target="_blank" rel="noopener">Cookie policy</a></p>' +
       '<div class="ul-ck-b"><button type="button" class="ul-ck-no">Rifiuta</button><button type="button" class="ul-ck-si">Accetta</button></div>';
     document.body.appendChild(d);
     d.querySelector('.ul-ck-si').addEventListener('click', function () { scegli('si'); });
