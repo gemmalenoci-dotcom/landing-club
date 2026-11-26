@@ -143,7 +143,7 @@
   function tipoLink(a) {
     var h = a.href || '';
     if (/club\.unlikeacademy\.it\/join\b/i.test(h)) return ['ClubGratisClick', { fonte: RISORSA }];
-    if (/club\.unlikeacademy\.it\/checkout\/|buy\.stripe\.com|checkout\.stripe\.com|paypal\.com\/|stan\.store\//i.test(h)) return ['InitiateCheckout', { content_name: testo(a) }];
+    if (/club\.unlikeacademy\.it\/checkout\/|buy\.stripe\.com|checkout\.stripe\.com|paypal\.com\/|unlikeacademy\.com\/(prodotto|checkout|carrello)\/|stan\.store\//i.test(h)) return ['InitiateCheckout', { content_name: testo(a) }];
     if (/calendar\.app\.google|calendly\.com|cal\.com\/|tidycal\.com|zcal\.co/i.test(h)) return ['Schedule', { content_name: testo(a) }];
     if (/wa\.me\/|api\.whatsapp\.com|whatsapp\.com\/send/i.test(h)) return ['Contact', { canale: 'whatsapp' }];
     if (/stratego\.social/i.test(h) && !/stratego\.social$/.test(host)) return ['StrategoClick', { fonte: RISORSA }];
